@@ -1,6 +1,6 @@
 # SpikeLine
 
-[![ci](https://github.com/june-s13/SpikeLine/actions/workflows/ci.yml/badge.svg)](https://github.com/june-s13/SpikeLine/actions/workflows/ci.yml)
+[![ci](https://github.com/junaid-io/SpikeLine/actions/workflows/ci.yml/badge.svg)](https://github.com/junaid-io/SpikeLine/actions/workflows/ci.yml)
 ![Python](https://img.shields.io/badge/python-3.11%2B-blue)
 ![License: MIT](https://img.shields.io/badge/license-MIT-green)
 
