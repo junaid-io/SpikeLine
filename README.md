@@ -1,3 +1,7 @@
+<div align="center">
+
+<img src="docs/images/logo.png" alt="SpikeLine logo" width="120" />
+
 # SpikeLine
 
 [![ci](https://github.com/junaid-io/SpikeLine/actions/workflows/ci.yml/badge.svg)](https://github.com/junaid-io/SpikeLine/actions/workflows/ci.yml)
@@ -5,6 +9,8 @@
 ![License: MIT](https://img.shields.io/badge/license-MIT-green)
 
 **Data pipeline & analytics for VCT 2021-2026 built via dbt, DuckDB, Airflow, Kafka, Streamlit.**
+
+</div>
 
 ![SpikeLine dashboard: 2026 overview and share of maps going to overtime by season](docs/images/dashboard.png)
 
