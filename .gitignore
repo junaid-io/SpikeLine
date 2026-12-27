@@ -2,6 +2,7 @@
 lake/
 reports/
 fixtures_raw/
+/site/
 *.duckdb
 *.duckdb.wal
 # the full Kaggle download (next to the project or copied into data/) is never committed;

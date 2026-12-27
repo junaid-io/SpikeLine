@@ -23,7 +23,7 @@ jobs:
         with:
           python-version: ${{ matrix.python }}
           cache: pip
-      - run: pip install -e ".[dev,streaming]"
+      - run: pip install -e ".[dev,streaming,dashboard,demo]"
       - run: ruff check .
       - run: ruff format --check .
       - name: unit tests

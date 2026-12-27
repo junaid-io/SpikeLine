@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SpikeLine demo</title>
+<meta name="description" content="Demo of SpikeLine, a data pipeline and analytics for the Valorant Champions Tour, with data quality checks that catch real errors in the source data.">
+<link rel="canonical" href="https://junaid-io.github.io/SpikeLine/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="SpikeLine demo">
+<meta property="og:description" content="Data pipeline and analytics for the Valorant Champions Tour, with data quality checks that catch real errors in the source data.">
+<meta property="og:url" content="https://junaid-io.github.io/SpikeLine/">
+<meta property="og:image" content="https://junaid-io.github.io/SpikeLine/social-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="logo.png">
+<style>
+:root {
+  color-scheme: light dark;
+  --page: #ffffff; --band: #eff3f8; --rule: #d5dde7; --ink: #101a27; --body: #35445a; --muted: #5c6b80;
+  --blue: #1f69ad; --red: #c8323d; --tint: #fdeced; --on-ink: #ffffff;
+  --text: "Source Sans 3", "Source Sans Pro", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --code: ui-monospace, "Cascadia Code", Consolas, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #0e1117; --band: #151c27; --rule: #2a3546; --ink: #f1f5fb; --body: #c6d0de; --muted: #93a1b5;
+    --blue: #6db1ee; --red: #f4777d; --tint: #2b171c; --on-ink: #0e1117;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--page); color: var(--body); font: 16px/1.55 var(--text); }
+h1, h2, h3, p, ul, ol, table, dl { margin: 0; }
+ul, ol { padding: 0; list-style: none; }
+h1, h2, h3, strong, th { color: var(--ink); }
+button, select { font: inherit; color: inherit; }
+a { color: var(--blue); text-underline-offset: 3px; }
+:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+[hidden] { display: none !important; }
+.wrap { max-width: 1240px; margin: 0 auto; padding: 0 28px; }
+
+.top .wrap { display: flex; align-items: center; gap: 12px; padding-top: 16px; padding-bottom: 16px; }
+.top img { width: 38px; height: 38px; display: block; }
+.top b { font-size: 23px; line-height: 1; color: var(--ink); margin-right: auto; }
+.button { display: inline-block; background: var(--ink); color: var(--on-ink); border-radius: 6px; padding: 7px 15px; text-decoration: none; }
+.demo { background: var(--tint); border-block: 1px solid var(--rule); }
+.demo p { padding: 9px 0; }
+.demo strong { color: var(--red); margin-right: 6px; }
+
+.intro { padding: 34px 0 22px; display: flex; flex-wrap: wrap; gap: 20px 40px; align-items: end; justify-content: space-between; }
+.intro h1 { font-size: clamp(28px, 4vw, 42px); line-height: 1.1; letter-spacing: -.015em; text-wrap: balance; }
+.intro p { color: var(--muted); margin-top: 10px; max-width: 68ch; }
+.pick { display: flex; border: 1px solid var(--rule); border-radius: 6px; overflow: hidden; }
+.pick button { border: 0; background: none; padding: 8px 16px; cursor: pointer; }
+.pick button + button { border-left: 1px solid var(--rule); }
+.pick button[aria-pressed="true"] { background: var(--ink); color: var(--on-ink); }
+
+.tabs { position: sticky; top: 0; z-index: 2; background: var(--page); border-bottom: 1px solid var(--rule); }
+.tabs div { display: flex; gap: 26px; overflow-x: auto; scrollbar-width: none; }
+.tabs button { background: none; border: 0; border-bottom: 3px solid transparent; padding: 13px 0 11px; cursor: pointer; white-space: nowrap; color: var(--muted); }
+.tabs button:hover { color: var(--ink); }
+.tabs button[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--red); }
+
+.panel { padding: 30px 0 60px; min-height: 50vh; }
+.panel h2 { font-size: 25px; line-height: 1.2; margin-top: 40px; }
+.panel h2:first-child { margin-top: 0; }
+.panel .caption { color: var(--muted); margin-top: 6px; max-width: 82ch; }
+.row { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 40px 48px; margin-top: 28px; }
+.row > div > h2:first-child { margin-top: 0; }
+.metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 18px 24px; padding-bottom: 26px; border-bottom: 1px solid var(--rule); margin: 0; }
+.metrics dt { color: var(--muted); }
+.metrics dd { margin: 0; font-size: 38px; line-height: 1.15; color: var(--ink); font-variant-numeric: tabular-nums; }
+.metrics dd small { display: block; font-size: 14px; line-height: 1.5; color: var(--muted); }
+.chart { margin-top: 16px; width: 100%; }
+.message { margin-top: 14px; padding: 10px 14px; background: var(--band); border-radius: 6px; max-width: 82ch; }
+details { margin-top: 12px; }
+summary { cursor: pointer; color: var(--blue); width: max-content; }
+.scroll { overflow-x: auto; margin-top: 14px; max-height: 620px; overflow-y: auto; border-block: 1px solid var(--rule); }
+table { border-collapse: collapse; width: 100%; font-size: 15px; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; padding: 7px 18px 7px 0; border-bottom: 1px solid var(--rule); vertical-align: top; }
+thead th { position: sticky; top: 0; background: var(--page); white-space: nowrap; }
+tbody tr:last-child td { border-bottom: 0; }
+.num { text-align: right; }
+.filter { display: flex; align-items: center; gap: 10px; margin-bottom: 26px; }
+select { background: var(--page); border: 1px solid var(--rule); border-radius: 6px; padding: 6px 10px; }
+code { font: .9em var(--code); background: var(--band); padding: 1px 5px; border-radius: 4px; }
+
+.about h2 + p, .about h2 + ul, .about h2 + ol { margin-top: 12px; }
+.about p, .about ul { max-width: 74ch; }
+.lead { font-size: 20px; line-height: 1.5; color: var(--ink); }
+.steps { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); border-top: 3px solid var(--blue); }
+.steps li { padding: 14px 20px 0 0; position: relative; }
+.steps li::before { content: ""; position: absolute; top: -9px; left: 0; width: 15px; height: 15px; border-radius: 50%; background: var(--page); border: 3px solid var(--blue); box-sizing: border-box; }
+.steps li.gate::before { border-color: var(--red); background: var(--red); }
+.steps h3 { font-size: 18px; margin: 4px 0; }
+.points li { padding: 9px 0; border-bottom: 1px solid var(--rule); }
+footer { border-top: 1px solid var(--rule); color: var(--muted); font-size: 14.5px; }
+footer p { padding: 14px 0 0; max-width: 100ch; }
+footer .wrap { padding-bottom: 34px; padding-top: 8px; }
+@media (max-width: 860px) {
+  .steps { grid-template-columns: 1fr; border-top: 0; border-left: 3px solid var(--blue); }
+  .steps li { padding: 0 0 18px 22px; }
+  .steps li::before { top: 6px; left: -9px; }
+}
+@media (max-width: 560px) { .wrap { padding: 0 16px; } .metrics dd { font-size: 31px; } .metrics { grid-template-columns: 1fr 1fr; } }
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap"><img src="logo.png" alt=""><b>SpikeLine</b><a class="button" href="https://github.com/junaid-io/SpikeLine">View on GitHub</a></div></header>
+<div class="demo"><div class="wrap"><p><strong>Demo</strong>This is a read-only copy of the dashboard with two real events. The full version covers all six seasons, 2021 to 2026. <a href="https://github.com/junaid-io/SpikeLine#quickstart">Run it yourself</a></p></div></div>
+<main class="wrap">
+  <div class="intro">
+    <div><h1 id="title"></h1><p id="caption"></p></div>
+    <div class="pick" id="seasons" role="group" aria-label="Event"></div>
+  </div>
+  <div class="tabs"><div role="tablist" id="tabs" aria-label="Views"></div></div>
+  <section class="panel" id="panel" role="tabpanel" tabindex="-1"></section>
+  <article class="panel about" id="page-about" role="tabpanel" hidden>
+    <p class="lead">SpikeLine turns raw Valorant Champions Tour match data into tested tables, and uses them to ask whether the game is fair and fun to play and watch.</p>
+    <h2>How it works</h2>
+    <ol class="steps" style="margin-top:28px">
+      <li><h3>Ingest</h3><p>Raw CSV files are checked against a contract and stored as Parquet. Bad rows are set aside.</p></li>
+      <li class="gate"><h3>Check</h3><p>A quality gate stops the run if the raw data is broken.</p></li>
+      <li><h3>Model</h3><p>dbt and DuckDB clean the data and build a star schema and the tables behind these views.</p></li>
+      <li class="gate"><h3>Test</h3><p>Over a hundred dbt tests run, some against independent sources.</p></li>
+      <li><h3>Publish</h3><p>The dashboard only gets the new tables if the checks pass.</p></li>
+    </ol>
+    <h2>What the checks found</h2>
+    <p>These are from the full dataset: six seasons and 10.6 million rows.</p>
+    <ul class="points" style="margin-top:8px">
+      <li><strong>The source's attack and defense split is wrong in about half of all games.</strong> It agrees with the side players were really on only 52.2% of the time. The sides SpikeLine works out from how rounds ended agree 100% of the time.</li>
+      <li><strong>A top team had the wrong name.</strong> From 2023, NRG is listed as "Mega Minors", a different team that only played in 2021. SpikeLine corrects it.</li>
+      <li><strong>1,664 single-map series report the round score as the series score.</strong></li>
+    </ul>
+    <h2>Built with</h2>
+    <p>Python, DuckDB, Parquet, dbt, Airflow, Kafka, Streamlit, Docker and GitHub Actions.</p>
+    <h2>About this demo</h2>
+    <p>The real dashboard is a Streamlit app. Each time the code changes, GitHub Actions runs the whole pipeline on a sample of real data, opens the dashboard, and saves every view to this page. The sample is Valorant Champions 2022 and 2026, about 130,000 rows. The Live view shows the end of a replay of four matches.</p>
+  </article>
+</main>
+<footer><div class="wrap">
+  <p>Data: <a href="https://www.kaggle.com/datasets/ryanluong1/valorant-champion-tour-2021-2023-data">Valorant Champion Tour 2021-2026 Data</a> by ryanluong1 on Kaggle, from <a href="https://www.vlr.gg">vlr.gg</a>. All statistics belong to their original sources.</p>
+  <p>SpikeLine isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games, and all associated properties are trademarks or registered trademarks of Riot Games, Inc.</p>
+</div></footer>
+<script src="vega.js"></script>
+<script type="application/json" id="data">__DEMO_DATA__</script>
+<script>
+(() => {  // The chart library fills the global scope with short names.
+"use strict";
+const data = JSON.parse(document.getElementById("data").textContent);
+const $ = (id) => document.getElementById(id);
+const dark = matchMedia("(prefers-color-scheme: dark)");
+const names = [...Object.keys(data.light[data.seasons[0].season].tabs), "About"];
+const slug = (name) => name.toLowerCase().replace(/ /g, "-");
+let season = data.seasons[0].season, tab = names[0], map = "All maps", charts = [];
+
+function el(tag, props = {}, ...children) {
+  const node = document.createElement(tag);
+  for (const [key, value] of Object.entries(props)) {
+    if (key.startsWith("on")) node.addEventListener(key.slice(2), value);
+    else if (value !== undefined) node.setAttribute(key, value);
+  }
+  node.append(...children);
+  return node;
+}
+
+// The app's text uses **bold** and `code`, and nothing else.
+function rich(text) {
+  return text.split(/(\*\*[^*]+\*\*|`[^`]+`)/).filter(Boolean).map((part) =>
+    part.startsWith("**") ? el("strong", {}, part.slice(2, -2)) : part.startsWith("`") ? el("code", {}, part.slice(1, -1)) : part);
+}
+
+const draw = {
+  subheader: (n) => el("h2", {}, n.text),
+  caption: (n) => el("p", { class: "caption" }, ...rich(n.text)),
+  info: (n) => el("p", { class: "message" }, ...rich(n.text)),
+  success: (n) => el("p", { class: "message" }, ...rich(n.text)),
+  expander: (n) => el("details", {}, el("summary", {}, n.label), ...n.children.map(node)),
+  column: (n) => el("div", {}, ...n.children.map(node)),
+  row: (n) => {
+    const all = n.children.flatMap((c) => c.children);
+    if (all.every((c) => c.type === "metric")) return el("dl", { class: "metrics" }, ...all.map((m) =>
+      el("div", {}, el("dt", {}, m.label), el("dd", {}, m.value, ...(m.note ? [el("small", {}, m.note)] : [])))));
+    return el("div", { class: "row" }, ...n.children.map(node));
+  },
+  chart: (n) => { const box = el("div", { class: "chart" }); charts.push([box, n.spec]); return box; },
+  table: (n) => el("div", { class: "scroll", tabindex: "0" }, el("table", {},
+    el("thead", {}, el("tr", {}, ...n.head.map((h, i) => el("th", { scope: "col", class: n.numeric[i] ? "num" : undefined }, h)))),
+    el("tbody", {}, ...n.rows.map((r) => el("tr", {}, ...r.map((v, i) => el("td", { class: n.numeric[i] ? "num" : undefined }, v))))))),
+};
+const node = (n) => draw[n.type](n);
+
+function show() {
+  const about = tab === "About";
+  $("page-about").hidden = !about; $("panel").hidden = about;
+  $("seasons").replaceChildren(...data.seasons.map((s) => el("button", { type: "button", "aria-pressed": String(s.season === season), onclick: () => { season = s.season; map = "All maps"; show(); } }, s.label)));
+  document.querySelectorAll("#tabs button").forEach((b) => { b.setAttribute("aria-selected", String(b.textContent === tab)); b.tabIndex = b.textContent === tab ? 0 : -1; });
+  if (about) return;
+  const view = data[dark.matches ? "dark" : "light"][season], maps = Object.keys(view.maps);
+  const picker = tab === "Agent meta" && maps.length;
+  charts.forEach(([box]) => box.view && box.view.finalize());
+  charts = [];
+  const parts = (picker ? view.maps[map] : view.tabs[tab]).map(node);
+  if (picker) {
+    const select = el("select", { id: "map", onchange: (e) => { map = e.target.value; show(); $("map").focus(); } }, ...maps.map((m) => el("option", { value: m }, m)));
+    select.value = map;
+    parts.unshift(el("label", { class: "filter" }, "Map", select));
+  }
+  $("panel").replaceChildren(...parts);
+  for (const [box, spec] of charts) vegaEmbed(box, spec, { actions: false, renderer: "svg", tooltip: { theme: dark.matches ? "dark" : "light" } }).then((r) => { box.view = r; });
+}
+
+function open(name, focus) {
+  tab = name; history.replaceState(null, "", name === names[0] ? location.pathname : "#" + slug(name)); show();
+  const button = [...$("tabs").children].find((b) => b.textContent === name);
+  if (focus) button.focus();
+  button.scrollIntoView({ block: "nearest", inline: "nearest" });
+}
+
+$("title").textContent = data.title;
+$("caption").replaceChildren(...rich(data.caption));
+$("tabs").append(...names.map((name) => el("button", { type: "button", role: "tab", onclick: () => open(name) }, name)));
+$("tabs").addEventListener("keydown", (e) => {
+  const step = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+  if (step) { e.preventDefault(); open(names[(names.indexOf(tab) + step + names.length) % names.length], true); }
+});
+dark.addEventListener("change", show);
+const wanted = () => names.find((name) => slug(name) === location.hash.slice(1));
+addEventListener("hashchange", () => { if (wanted()) { tab = wanted(); show(); } });
+tab = wanted() || names[0];
+show();
+})();
+</script>
+</body>
+</html>

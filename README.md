@@ -7,8 +7,11 @@
 [![ci](https://github.com/junaid-io/SpikeLine/actions/workflows/ci.yml/badge.svg)](https://github.com/junaid-io/SpikeLine/actions/workflows/ci.yml)
 ![Python](https://img.shields.io/badge/python-3.11%2B-blue)
 ![License: MIT](https://img.shields.io/badge/license-MIT-green)
+[![Live demo](https://img.shields.io/badge/demo-live-c8323d)](https://junaid-io.github.io/SpikeLine/)
 
 **Data pipeline & analytics for VCT 2021-2026 built via dbt, DuckDB, Airflow, Kafka, Streamlit.**
+
+[**Open the demo →**](https://junaid-io.github.io/SpikeLine/)
 
 </div>
 
@@ -174,6 +177,7 @@ dbt/
   macros/ seeds/ tests/       cleaning and classification macros, agent roles, singular tests
 dags/vct_pipeline_dag.py      Airflow 3 DAG
 dashboard/                    Streamlit app and chart builders
+demo/                         saves every view of the app as the static demo site
 docker/ docker-compose.yml    images and the local stack (Airflow, Kafka, dashboard)
 tests/                        unit, integration (full pipeline on synthetic data), DAG tests
 docs/                         architecture, data model, data quality, streaming, cloud, runbook
@@ -186,6 +190,9 @@ pytest                       # unit tests + end-to-end runs on synthetic data an
 pytest tests/dags            # DAG integrity (needs Airflow installed)
 ruff check . && ruff format --check .
 ```
+
+The [demo](https://junaid-io.github.io/SpikeLine/) is rebuilt on every push to `main`: `.github/workflows/demo.yml` runs the
+pipeline on the real-data sample, opens the dashboard and saves every view as a static page.
 
 GitHub Actions (`.github/workflows/ci.yml`) runs lint and tests on Python 3.11 and 3.13, the
 full pipeline on synthetic data (the DQ report goes into the job summary, and the dbt docs

@@ -20,6 +20,7 @@ dependencies = [
 [project.optional-dependencies]
 streaming = ["confluent-kafka>=2.4"]
 dashboard = ["streamlit>=1.48", "altair>=5", "pandas>=2"]
+demo = ["vl-convert-python>=1.9"]
 dev = ["pytest>=8", "ruff>=0.6"]
 
 [project.scripts]

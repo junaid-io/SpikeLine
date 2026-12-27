@@ -79,7 +79,9 @@ def styled(chart: alt.TopLevelMixin, p: Palette) -> alt.TopLevelMixin:
             labelFontSize=12,
             titleFontSize=12,
         )
-        .configure_legend(labelColor=p.ink_secondary, titleColor=p.ink_secondary, titleFontWeight="normal")
+        .configure_legend(
+            labelColor=p.ink_secondary, titleColor=p.ink_secondary, titleFontWeight="normal", labelLimit=320
+        )
         .configure_view(strokeWidth=0)
         .configure_title(color=p.ink, fontWeight="normal", anchor="start", subtitleColor=p.ink_secondary)
     )
