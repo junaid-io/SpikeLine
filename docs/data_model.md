@@ -71,11 +71,13 @@ erDiagram
 | `fct_games` | one map played in a series | 28,075 |
 | `fct_player_games` | player × game, full map | 279,742 |
 | `fct_player_game_sides` | player × game × side (attack, defense) | 559,464 |
-| `fct_team_rounds` | team × round × game | 879,344 |
+| `fct_team_rounds` | team × round × game | 879,344* |
 | `fct_round_highlights` | game × round × eliminator × victim × highlight type | 1,894,833 |
 | `fct_draft_actions` | one pick or ban, in veto order | 22,025 |
 | `fct_team_compositions` | team × game: five agents (2023+) | 9,514 |
 | `fct_team_game_agents` | team × game × agent (2023+) | 47,570 |
+
+\* Counted before overtime rounds from 2023 on were added, so a new full run gives more.
 
 ## Modeling choices
 

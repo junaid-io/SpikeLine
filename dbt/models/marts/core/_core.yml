@@ -283,7 +283,8 @@ models:
   - name: fct_team_rounds
     description: >-
       Grain: one row per team per round per game. Economy, outcome, opponent buy, running
-      score and inferred side.
+      score and inferred side. Economy columns are NULL in overtime from 2023, where the source
+      does not record them.
     columns:
       - name: team_round_id
         data_tests:
@@ -313,10 +314,10 @@ models:
       - name: team_rounds_won_before
         description: Rounds this team had won before this round (running score).
       - name: loadout_value
-        description: Team loadout value in credits. Not recorded before 2023.
+        description: Team loadout value in credits. Not recorded before 2023 or in overtime.
         data_tests:
           - max_null_fraction:
-              arguments: {max_fraction: 0.01, group_by: season, where: "season >= 2023"}
+              arguments: {max_fraction: 0.01, group_by: season, where: "season >= 2023 and round_phase <> 'overtime'"}
               config: {meta: {dq_dimension: completeness}}
 
   - name: fct_round_highlights

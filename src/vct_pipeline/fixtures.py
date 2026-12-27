@@ -234,12 +234,13 @@ def _write_season(
     player_totals: dict[tuple, dict] = defaultdict(lambda: defaultdict(float))
     picked_agents_v1: dict[tuple, list[int]] = defaultdict(lambda: [0, 0])
     map_side_totals: dict[str, list[int]] = defaultdict(lambda: [0, 0, 0])  # attack wins, defense wins, maps
+    has_overtime = False
     game_counter = 0
     finalists: list[Team] = []
     duplicated_one_row = False
 
     def play_match(match_type: str, team_a: Team, team_b: Team, best_of: int) -> Team:
-        nonlocal game_counter, duplicated_one_row
+        nonlocal game_counter, duplicated_one_row, has_overtime
         match_id = next_ids["match"]
         next_ids["match"] += 1
         match_name = f"{team_a.name} vs {team_b.name}"
@@ -328,6 +329,9 @@ def _write_season(
             t.add(f"{sdir}/matches/maps_played.csv", ["Tournament", "Stage", "Match Type", "Match Name", "Map"], mbase)
             a_starts_attack = rng.random() < 0.5
             rounds = _simulate_rounds(rng, a_starts_attack)
+            while not legacy and not has_overtime and len(rounds) <= 24:
+                rounds = _simulate_rounds(rng, a_starts_attack)  # each modern season has an overtime game
+            has_overtime = has_overtime or len(rounds) > 24
 
             # Per-player tallies per side for this game.
             stats: dict[tuple, dict] = defaultdict(lambda: defaultdict(int))
@@ -409,6 +413,8 @@ def _write_season(
                             )[0]
                             label = "Eco" if v < 10000 else ("Half Buy" if v < 18000 else "Full Buy")
                         value, remaining = f"{v:.1f}", f"{rng.randint(0, 30) * 100:.1f}"
+                    if not legacy and n > 24:
+                        continue  # the real file has no overtime rounds from 2023
                     t.add(
                         f"{sdir}/matches/eco_rounds.csv",
                         [

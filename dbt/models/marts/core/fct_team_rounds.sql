@@ -1,6 +1,8 @@
 -- Grain: one row per team per round per game.
 -- Joins economy (buy type, loadout) to round outcomes (how the round ended), the opponent's
 -- buy in the same round, the running score, and the team's inferred side.
+-- From 2023 the source's economy file stops at round 24, so overtime rounds it lacks are
+-- taken from the round outcomes, with no economy values.
 with eco as (
     select
         e.*,
@@ -19,14 +21,46 @@ eco_counted as (
     from eco
 ),
 
+overtime_without_economy as (
+    select rr.*, c.match_id, c.tournament_id, c.map_name, c.buy_type_taxonomy
+    from {{ ref('int_round_results') }} rr
+    join (
+        select game_id, any_value(match_id) as match_id, any_value(tournament_id) as tournament_id,
+               any_value(map_name) as map_name, any_value(buy_type_taxonomy) as buy_type_taxonomy
+        from eco
+        group by game_id
+    ) c using (game_id)
+    where rr.round_number > 24
+      and rr.is_well_formed
+      and not exists (
+          select 1 from eco e where e.game_id = rr.game_id and e.round_number = rr.round_number
+      )
+),
+
+all_rounds as (
+    select game_id, match_id, tournament_id, season, map_name, round_number, team_name, team_name_key,
+           buy_type, buy_type_source, buy_type_taxonomy, loadout_value, remaining_credits, won, teams_in_round
+    from eco_counted
+    union all by name
+    select game_id, match_id, tournament_id, season, map_name, round_number, buy_type_taxonomy,
+           winner_team_name as team_name, winner_team_name_key as team_name_key,
+           true as won, 2 as teams_in_round
+    from overtime_without_economy
+    union all by name
+    select game_id, match_id, tournament_id, season, map_name, round_number, buy_type_taxonomy,
+           loser_team_name as team_name, loser_team_name_key as team_name_key,
+           false as won, 2 as teams_in_round
+    from overtime_without_economy
+),
+
 paired as (
     select
         e.*,
         o.team_name      as opponent_team_name,
         o.buy_type       as opponent_buy_type,
         o.loadout_value  as opponent_loadout_value
-    from eco_counted e
-    left join eco_counted o
+    from all_rounds e
+    left join all_rounds o
       on o.game_id = e.game_id
      and o.round_number = e.round_number
      and o.team_name_key <> e.team_name_key

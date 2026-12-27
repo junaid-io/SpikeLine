@@ -92,6 +92,13 @@ For one player and map: 24 kills on the scoreboard, 21 rows here. Modeled as
 `players_stats.csv` has three versions, and `Aggregation Level` was added to two files. All
 are named contract versions; only the per-game version feeds composition facts.
 
+### The economy file has no overtime from 2023
+
+`eco_rounds.csv` stops at round 24 from 2023 on, while `win_loss_methods_round_number.csv`
+has every round. `fct_team_rounds` is built from the economy file, so those overtime rounds
+are added from the outcomes, with the economy columns left NULL. Economy marts are unaffected
+because they only use rounds with a known buy.
+
 ### Buy types changed taxonomy and thresholds
 
 2021-2022 labels are `Eco: 0-5k`, `Semi-eco: 5-10k`, `Semi-buy: 10-20k`, `Full buy: 20k+`,

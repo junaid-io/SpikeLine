@@ -92,6 +92,13 @@ def test_state_is_built_when_joining_mid_game() -> None:
     assert row["team_b_score"] == 1 and row["rounds_played"] == 2
 
 
+def test_final_score_counts_rounds_missing_from_the_stream() -> None:
+    state = LiveState()
+    for e in [*GAME[:4], _ev(1, 4, "game_ended", {"winner": "A", "score": {"A": 19, "B": 17}}, 201)]:
+        state.apply(e)
+    assert state.game_rows()[0]["rounds_played"] == 36
+
+
 def test_replay_respects_speed_and_roundtrips_through_jsonl(tmp_path) -> None:
     waits: list[float] = []
     path = tmp_path / "events.jsonl"

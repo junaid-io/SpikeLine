@@ -113,6 +113,9 @@ class LiveState:
             game.status = "final"
             game.winner = payload.get("winner")
             game.score = dict(payload.get("score") or game.score)
+            # Every round has one winner, so the final score counts them all, even any that
+            # were missing from the stream.
+            game.rounds_played = max(game.rounds_played, sum(game.score.values()))
         else:
             self.stats["unknown_event_type"] += 1
             return False

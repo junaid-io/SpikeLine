@@ -34,7 +34,7 @@ with checks as (
 
     union all
     select season, 'team_rounds_with_opponent',
-           count(*) filter (where opponent_buy_type is not null), count(*)
+           count(*) filter (where opponent_team_name is not null), count(*)
     from {{ ref('fct_team_rounds') }}
     group by season
 

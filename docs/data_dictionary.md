@@ -304,7 +304,7 @@ Grain: one row per agent per team per game. Bridge table for agent meta analysis
 
 ### `core.fct_team_rounds`
 
-Grain: one row per team per round per game. Economy, outcome, opponent buy, running score and inferred side.
+Grain: one row per team per round per game. Economy, outcome, opponent buy, running score and inferred side. Economy columns are NULL in overtime from 2023, where the source does not record them.
 
 | column | type | description | tests |
 |---|---|---|---|
@@ -326,7 +326,7 @@ Grain: one row per team per round per game. Economy, outcome, opponent buy, runn
 | `buy_type_source` | varchar | Buy-type label as written in the source. |  |
 | `buy_type_taxonomy` | varchar | 'legacy' (2021-2022 labels) or 'modern' (2023+ labels). |  |
 | `opponent_buy_type` | varchar | The opponent's conformed buy type in the same round. |  |
-| `loadout_value` | double | Team loadout value in credits. Not recorded before 2023. | max_null_fraction |
+| `loadout_value` | double | Team loadout value in credits. Not recorded before 2023 or in overtime. | max_null_fraction |
 | `opponent_loadout_value` | double | The opponent's loadout value in the same round. |  |
 | `remaining_credits` | double | Team credits left after buying. |  |
 | `won` | boolean | Whether the team (or the player's team) won. |  |

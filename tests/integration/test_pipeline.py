@@ -126,3 +126,22 @@ def test_report_publish_and_stream(built) -> None:
     stats = run_consumer(built, source_file=str(out))
     assert stats["applied"] == sent and stats["games"] == 2
     assert (built.streaming_dir / "live_games.parquet").exists()
+
+
+def test_overtime_rounds_are_complete(built) -> None:
+    """The economy file has no overtime from 2023, so those rounds come from the outcomes."""
+    rows = _q(
+        built,
+        """select g.season >= 2023, count(distinct g.game_id), bool_and(r.rounds = g.total_rounds),
+                  bool_and(r.a_wins = g.team_a_rounds), max(r.overtime_buys)
+           from core.fct_games g
+           join (select r.game_id, count(*) filter (where won) as rounds,
+                        count(*) filter (where won and team_name = g.team_a_name) as a_wins,
+                        count(*) filter (where round_phase = 'overtime' and buy_type is not null) as overtime_buys
+                 from core.fct_team_rounds r join core.fct_games g using (game_id) group by 1) r using (game_id)
+           where g.went_to_overtime group by 1""",
+    )
+    modern = [row for row in rows if row[0]]
+    assert modern and modern[0][1] > 0
+    assert all(rounds_match and score_match for _, _, rounds_match, score_match, _ in rows)
+    assert modern[0][4] == 0
