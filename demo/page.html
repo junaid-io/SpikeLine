@@ -13,19 +13,42 @@
 <meta property="og:image" content="https://junaid-io.github.io/SpikeLine/social-preview.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="logo.png">
+<script>
+// Light or dark follows the device until the reader picks one. Set before the page is drawn.
+const theme = (() => {
+  const key = "spikeline-theme", root = document.documentElement, device = matchMedia("(prefers-color-scheme: dark)");
+  const system = () => (device.matches ? "dark" : "light");
+  let picked = null;
+  try { picked = localStorage.getItem(key); } catch { /* storage is off: the choice lasts until the page closes */ }
+  const apply = () => {
+    root.dataset.theme = ["light", "dark"].includes(picked) ? picked : system();
+    dispatchEvent(new Event("themechange"));
+  };
+  device.addEventListener("change", apply);
+  apply();
+  return {
+    get name() { return root.dataset.theme; },
+    get other() { return root.dataset.theme === "dark" ? "light" : "dark"; },
+    toggle() {
+      picked = this.other === system() ? null : this.other;  // back to the device's own setting: follow it again
+      try { if (picked) localStorage.setItem(key, picked); else localStorage.removeItem(key); } catch { /* as above */ }
+      apply();
+    },
+  };
+})();
+</script>
 <style>
 :root {
-  color-scheme: light dark;
+  color-scheme: light;
   --page: #ffffff; --band: #eff3f8; --rule: #d5dde7; --ink: #101a27; --body: #35445a; --muted: #5c6b80;
   --blue: #1f69ad; --red: #c8323d; --tint: #fdeced; --on-ink: #ffffff;
   --text: "Source Sans 3", "Source Sans Pro", "Segoe UI", system-ui, -apple-system, sans-serif;
   --code: ui-monospace, "Cascadia Code", Consolas, Menlo, monospace;
 }
-@media (prefers-color-scheme: dark) {
-  :root {
-    --page: #0e1117; --band: #151c27; --rule: #2a3546; --ink: #f1f5fb; --body: #c6d0de; --muted: #93a1b5;
-    --blue: #6db1ee; --red: #f4777d; --tint: #2b171c; --on-ink: #0e1117;
-  }
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --page: #0e1117; --band: #151c27; --rule: #2a3546; --ink: #f1f5fb; --body: #c6d0de; --muted: #93a1b5;
+  --blue: #6db1ee; --red: #f4777d; --tint: #2b171c; --on-ink: #0e1117;
 }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--page); color: var(--body); font: 16px/1.55 var(--text); }
@@ -42,6 +65,10 @@ a { color: var(--blue); text-underline-offset: 3px; }
 .top img { width: 38px; height: 38px; display: block; }
 .top b { font-size: 23px; line-height: 1; color: var(--ink); margin-right: auto; }
 .button { display: inline-block; background: var(--ink); color: var(--on-ink); border-radius: 6px; padding: 7px 15px; text-decoration: none; }
+.theme { background: none; border: 1px solid var(--rule); border-radius: 6px; padding: 9px; color: var(--ink); cursor: pointer; }
+.theme:hover { border-color: var(--ink); }
+.theme svg { width: 18px; height: 18px; display: block; }
+:root[data-theme="light"] .sun, :root[data-theme="dark"] .moon { display: none; }
 .demo { background: var(--tint); border-block: 1px solid var(--rule); }
 .demo p { padding: 9px 0; }
 .demo strong { color: var(--red); margin-right: 6px; }
@@ -102,10 +129,11 @@ footer .wrap { padding-bottom: 34px; padding-top: 8px; }
   .steps li::before { top: 6px; left: -9px; }
 }
 @media (max-width: 560px) { .wrap { padding: 0 16px; } .metrics dd { font-size: 31px; } .metrics { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 480px) { .wide { display: none; } }
 </style>
 </head>
 <body>
-<header class="top"><div class="wrap"><img src="logo.png" alt=""><b>SpikeLine</b><a class="button" href="https://github.com/junaid-io/SpikeLine">View on GitHub</a></div></header>
+<header class="top"><div class="wrap"><img src="logo.png" alt=""><b>SpikeLine</b><button type="button" class="theme" id="theme"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><g class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></g><path class="moon" d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg></button><a class="button" href="https://github.com/junaid-io/SpikeLine"><span class="wide">View on </span>GitHub</a></div></header>
 <div class="demo"><div class="wrap"><p><strong>Demo</strong>This is a read-only copy of the dashboard with two real events. The full version covers all six seasons, 2021 to 2026. <a href="https://github.com/junaid-io/SpikeLine#quickstart">Run it yourself</a></p></div></div>
 <main class="wrap">
   <div class="intro">
@@ -148,7 +176,6 @@ footer .wrap { padding-bottom: 34px; padding-top: 8px; }
 "use strict";
 const data = JSON.parse(document.getElementById("data").textContent);
 const $ = (id) => document.getElementById(id);
-const dark = matchMedia("(prefers-color-scheme: dark)");
 const names = [...Object.keys(data.light[data.seasons[0].season].tabs), "About"];
 const slug = (name) => name.toLowerCase().replace(/ /g, "-");
 let season = data.seasons[0].season, tab = names[0], map = "All maps", charts = [];
@@ -194,8 +221,8 @@ function show() {
   $("page-about").hidden = !about; $("panel").hidden = about;
   $("seasons").replaceChildren(...data.seasons.map((s) => el("button", { type: "button", "aria-pressed": String(s.season === season), onclick: () => { season = s.season; map = "All maps"; show(); } }, s.label)));
   document.querySelectorAll("#tabs button").forEach((b) => { b.setAttribute("aria-selected", String(b.textContent === tab)); b.tabIndex = b.textContent === tab ? 0 : -1; });
-  if (about) return;
-  const view = data[dark.matches ? "dark" : "light"][season], maps = Object.keys(view.maps);
+  if (about) return Promise.resolve();
+  const view = data[theme.name][season], maps = Object.keys(view.maps);
   const picker = tab === "Agent meta" && maps.length;
   charts.forEach(([box]) => box.view && box.view.finalize());
   charts = [];
@@ -206,7 +233,7 @@ function show() {
     parts.unshift(el("label", { class: "filter" }, "Map", select));
   }
   $("panel").replaceChildren(...parts);
-  for (const [box, spec] of charts) vegaEmbed(box, spec, { actions: false, renderer: "svg", tooltip: { theme: dark.matches ? "dark" : "light" } }).then((r) => { box.view = r; });
+  return Promise.all(charts.map(([box, spec]) => vegaEmbed(box, spec, { actions: false, renderer: "svg", tooltip: { theme: theme.name } }).then((r) => { box.view = r; })));
 }
 
 function open(name, focus) {
@@ -223,7 +250,22 @@ $("tabs").addEventListener("keydown", (e) => {
   const step = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
   if (step) { e.preventDefault(); open(names[(names.indexOf(tab) + step + names.length) % names.length], true); }
 });
-dark.addEventListener("change", show);
+
+function label() { const text = `Switch to ${theme.other} mode`; $("theme").setAttribute("aria-label", text); $("theme").title = text; }
+
+// The charts carry their own colours, so they are drawn again. Open tables and the scroll position stay.
+async function recolour() {
+  label();
+  const panel = $("panel"), details = () => [...panel.querySelectorAll("details")], opened = details().map((d) => d.open);
+  panel.style.minHeight = panel.offsetHeight + "px";
+  const drawn = show();
+  details().forEach((d, i) => { d.open = opened[i]; });
+  await drawn;
+  panel.style.minHeight = "";
+}
+$("theme").addEventListener("click", () => theme.toggle());
+addEventListener("themechange", recolour);
+label();
 const wanted = () => names.find((name) => slug(name) === location.hash.slice(1));
 addEventListener("hashchange", () => { if (wanted()) { tab = wanted(); show(); } });
 tab = wanted() || names[0];
